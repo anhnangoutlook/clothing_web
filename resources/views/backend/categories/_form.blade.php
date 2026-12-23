@@ -1,0 +1,13 @@
+<form method="POST" action="{{ $category ? route('admin.categories.update', $category) : route('admin.categories.store') }}" enctype="multipart/form-data" class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    @csrf
+    @if ($category) @method('PUT') @endif
+    <label class="block text-sm font-medium">{{ __('admin.categories.name') }}<input name="name" value="{{ old('name', $category?->name) }}" required maxlength="120" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"></label>
+    <label class="mt-5 block text-sm font-medium">{{ __('admin.categories.section') }}<select name="gender" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3">@foreach (['men' => 'men', 'women' => 'women', 'unisex' => 'unisex'] as $value => $key)<option value="{{ $value }}" @selected(old('gender', $category?->gender ?? 'unisex') === $value)>{{ __('admin.categories.'.$key) }}</option>@endforeach</select></label>
+    <label class="mt-5 block text-sm font-medium">{{ __('admin.categories.image_url') }}<input type="url" name="image_url" value="{{ old('image_url', $category?->image_url) }}" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"></label>
+    <label class="mt-5 flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category?->is_active ?? true)) class="h-4 w-4 accent-emerald-500"> {{ __('admin.categories.active_storefront') }}</label>
+    <div class="mt-6" x-data="{ preview: '{{ $category?->image_url ?: ($category?->image ? asset('storage/'.$category->image) : '') }}' }">
+        <label class="block text-sm font-medium">{{ __('admin.categories.category_image') }}</label>
+        <label class="mt-2 flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed border-slate-200 p-4 hover:border-emerald-400"><img x-show="preview" :src="preview" alt="" class="h-16 w-16 rounded-lg object-cover"><span class="grid h-16 w-16 place-items-center rounded-lg bg-emerald-50 text-2xl text-emerald-600" x-show="!preview">＋</span><span class="text-sm text-slate-500">{{ __('admin.categories.choose_image') }}<input type="file" name="image" accept="image/*" class="sr-only" @change="preview = URL.createObjectURL($event.target.files[0])"></span></label>
+    </div>
+    <div class="mt-8 flex gap-3"><button class="rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-white">{{ $category ? __('admin.categories.update') : __('admin.categories.add_category') }}</button><a href="{{ route('admin.categories.index') }}" class="rounded-xl bg-red-500 px-6 py-3 font-semibold text-white">{{ __('admin.common.cancel') }}</a></div>
+</form>

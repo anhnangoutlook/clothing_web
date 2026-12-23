@@ -1,0 +1,84 @@
+services:
+  payment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments -d payments"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
+    networks:
+      - payment-private
+
+  payment-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: payment-db
+      DB_PORT: 5432
+      DB_DATABASE: payments
+      DB_USERNAME: payments
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD}
+      PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?Set PAYMENT_SERVICE_TOKEN}
+      PAYMENT_SERVICE_WEBHOOK_SECRET: ${PAYMENT_SERVICE_WEBHOOK_SECRET:?Set PAYMENT_SERVICE_WEBHOOK_SECRET}
+      MONOLITH_PAYMENT_WEBHOOK_URL: ${MONOLITH_PAYMENT_WEBHOOK_URL:-http://host.docker.internal:8000/api/internal/payments/events}
+      BAKONG_TOKEN: ${BAKONG_TOKEN:-}
+      BAKONG_ACCOUNT_ID: ${BAKONG_ACCOUNT_ID:-}
+      BAKONG_MERCHANT_NAME: ${BAKONG_MERCHANT_NAME:-KakaShop}
+      BAKONG_MERCHANT_CITY: ${BAKONG_MERCHANT_CITY:-Phnom Penh}
+      BAKONG_BASE_URL: ${BAKONG_BASE_URL:-https://api-bakong.nbc.gov.kh/v1}
+    ports:
+      - "8089:80"
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - payment-private
+
+  payment-outbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["php", "artisan", "payments:publish-outbox", "--loop"]
+    environment:
+      APP_ENV: local
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: payment-db
+      DB_PORT: 5432
+      DB_DATABASE: payments
+      DB_USERNAME: payments
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD}
+      PAYMENT_SERVICE_WEBHOOK_SECRET: ${PAYMENT_SERVICE_WEBHOOK_SECRET:?Set PAYMENT_SERVICE_WEBHOOK_SECRET}
+      MONOLITH_PAYMENT_WEBHOOK_URL: ${MONOLITH_PAYMENT_WEBHOOK_URL:-http://host.docker.internal:8000/api/internal/payments/events}
+    depends_on:
+      payment-api:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - payment-private
+
+networks:
+  payment-private:
+    driver: bridge
+
+volumes:
+  payment-db-data:

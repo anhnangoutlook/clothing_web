@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+
+@source "../views/**/*.blade.php";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.admin-topbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    background: #26d09c;
+    padding: 0 20px;
+    color: #102a23;
+    border-bottom: 1px solid rgb(15 42 35 / 10%);
+    box-shadow: 0 2px 10px rgb(15 42 35 / 8%);
+}
+
+.admin-sidebar {
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    width: 240px;
+    flex-direction: column;
+    overflow-y: auto;
+    background: #26d09c;
+    color: #102a23;
+    transition: transform 200ms ease;
+    border-right: 1px solid rgb(15 42 35 / 10%);
+    box-shadow: 2px 0 12px rgb(15 42 35 / 5%);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(15 42 35 / 25%) transparent;
+}
+
+.admin-main {
+    min-height: 100vh;
+    margin-left: 240px;
+    padding-top: 56px;
+    background: #f8fafc;
+}
+
+.admin-sidebar-overlay {
+    position: fixed;
+    z-index: 20;
+    inset: 56px 0 0;
+    background: rgb(15 23 42 / 45%);
+}
+
+.admin-sidebar nav a,
+.admin-sidebar nav button {
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-sidebar nav a[aria-current="page"] {
+    background: rgb(255 255 255 / 55%);
+    box-shadow: inset 3px 0 #047857, 0 1px 2px rgb(15 42 35 / 8%);
+    color: #0f2923;
+    font-weight: 600;
+}
+
+.admin-sidebar nav a[aria-current="page"]:hover {
+    background: rgb(255 255 255 / 68%);
+}
+
+.admin-kpi-card {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #a7f3d0;
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(15 23 42 / 7%);
+}
+
+.admin-kpi-label {
+    color: #64748b;
+}
+
+.admin-kpi-value {
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.admin-activity-detail summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-activity-detail summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-activity-detail summary:focus-visible {
+    border-radius: 0.375rem;
+    outline: 2px solid #059669;
+    outline-offset: 3px;
+}
+
+.admin-row-removing {
+    transition: all 0.28s ease;
+    opacity: 0;
+    transform: translateX(20px);
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #receipt-preview,
+    #receipt-preview * {
+        visibility: visible !important;
+    }
+
+    #receipt-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block !important;
+        width: 100%;
+        background: white;
+        color: black;
+    }
+}
+
+@media (max-width: 767px) {
+    .admin-topbar {
+        padding: 0 12px;
+    }
+
+    .admin-sidebar {
+        max-width: min(280px, calc(100vw - 48px));
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .admin-kpi-card:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-kpi-card,
+    .admin-sidebar nav a,
+    .admin-sidebar nav button,
+    .admin-row-removing {
+        transition: none;
+    }
+
+    .admin-kpi-card:hover {
+        transform: none;
+    }
+}
